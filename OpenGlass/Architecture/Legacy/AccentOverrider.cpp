@@ -251,10 +251,17 @@ HRESULT AccentOverrider::MyCAccent__UpdateSolidFill(
 		{
 			const auto solidRectangleInstruction = reinterpret_cast<uDWM::CSolidRectangleInstruction*>(visual->GetInstructions().views().front());
 			const auto drawRect = RectF::ToRectL(solidRectangleInstruction->GetRectangle());
+			// This region is created by OpenGlass, outside uDWM's radius hooks.
+			// Keep the application clip as a separate intersection below.
+			const auto radius = Shared::g_roundRectRadius;
+			wil::unique_hrgn drawRegion{ radius > 0 ?
+				CreateRoundRectRgn(drawRect.left, drawRect.top, drawRect.right + 1, drawRect.bottom + 1, radius * 2, radius * 2) :
+				CreateRectRgnIndirect(&drawRect) };
+			RETURN_LAST_ERROR_IF_NULL(drawRegion);
 
 			RETURN_IF_FAILED(
 				uDWM::ResourceHelper::CreateGeometryFromHRGN(
-					wil::unique_hrgn{ CreateRectRgnIndirect(&drawRect) }.get(),
+					drawRegion.get(),
 					accentInfo.drawRegion.put()
 				)
 			);
