@@ -62,6 +62,7 @@ namespace OpenGlass
 			for (const auto& [id, value] : package.settings)
 			{
 				if (const auto number = std::get_if<DWORD>(&value)) model.emplace(id, *number);
+				else if (const auto text = std::get_if<std::wstring>(&value)) model.emplace(id, *text);
 				else if (std::holds_alternative<PresetPackages::AssetReference>(value))
 				{
 					model.emplace(id, resources.Path(scope, id).wstring());
@@ -279,6 +280,7 @@ namespace OpenGlass
 			{
 				std::wstring text = L"Default (inherit)";
 				if (const auto number = std::get_if<DWORD>(&value)) text = std::format(L"0x{:08X}", *number);
+				else if (const auto string = std::get_if<std::wstring>(&value)) text = *string;
 				else if (const auto asset = std::get_if<PresetPackages::AssetReference>(&value)) text = wxString::FromUTF8(asset->path).ToStdWstring();
 				contents += std::wstring(Settings::Get(id).name) + L": " + text + L"\r\n";
 			}
@@ -1100,6 +1102,10 @@ namespace OpenGlass
 		{
 			const auto& spec = Settings::Get(id);
 			if (const auto number = std::get_if<DWORD>(&value)) request.settings.emplace(id, *number);
+			else if (const auto text = std::get_if<std::wstring>(&value); text && spec.assetRole == Settings::AssetRole::None)
+			{
+				request.settings.emplace(id, *text);
+			}
 			else if (const auto path = std::get_if<std::wstring>(&value); path && !path->empty())
 			{
 				const std::filesystem::path assetSource(*path);

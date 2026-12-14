@@ -76,6 +76,21 @@ namespace OpenGlass
 		);
 	}
 
+	void MainFrame::SaveAccentOverrideRules()
+	{
+		if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+		UxMitigation::Policy policy{ static_cast<UxMitigation::Mode>(m_chAccentRuleMode->GetSelection()), {} };
+		for (long row = 0; row < m_lstAccentRules->GetItemCount(); ++row)
+			policy.rules.push_back({ m_lstAccentRules->GetItemText(row).ToStdWstring(), m_lstAccentRules->GetItemText(row, 1).ToStdWstring() });
+		const auto text = UxMitigation::Serialize(policy);
+		if (!RunPreview([&]
+		{
+			TrackSettingChange(Settings::Id::AccentOverrideRules);
+			THROW_IF_FAILED(m_config->SetString(UxMitigation::RulesValueName, text));
+		}, Settings::UpdateType::Backdrop)) LoadAccentOverrideRules();
+		UpdateAccentRuleControls();
+	}
+
 	void MainFrame::RestoreDefaults()
 	{
 		if (m_presetWorkActive || m_configurationOperationActive) return;

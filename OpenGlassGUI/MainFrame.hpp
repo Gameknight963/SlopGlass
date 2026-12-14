@@ -35,6 +35,9 @@ namespace OpenGlass
 
 		void BindEvents();
 		void LoadSettings();
+		void LoadAccentOverrideRules();
+		void UpdateAccentRuleControls();
+		void SaveAccentOverrideRules();
 		void LoadCaptionColors(bool inheritedOnly = false);
 		void LoadOpacitySettings(bool reflection, bool inheritedOnly = false);
 		void LoadColorizationBalances();
@@ -141,7 +144,6 @@ namespace OpenGlass
 		// System Tab
 		wxCheckBox* m_chkDisableGlassOnBattery{ nullptr };
 		wxCheckListBox* m_clDisabledHooks{ nullptr };
-		wxCheckListBox* m_clUxMitigation{ nullptr };
 
 		// Diagnostics Tab
 		wxStaticText* m_lblWindowsTransparencyStatus{ nullptr };
@@ -279,6 +281,12 @@ namespace OpenGlass
 
 		// Accent Tab
 		wxCheckBox* m_chkGlassOverrideAccent{ nullptr };
+		wxChoice* m_chAccentRuleMode{ nullptr };
+		wxListView* m_lstAccentRules{ nullptr };
+		wxButton* m_btnAddAccentRule{ nullptr };
+		wxButton* m_btnEditAccentRule{ nullptr };
+		wxButton* m_btnRemoveAccentRule{ nullptr };
+		wxButton* m_btnDefaultAccentRules{ nullptr };
 
 		// Registry state
 		struct OptionStatus

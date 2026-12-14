@@ -159,7 +159,7 @@ HRESULT AccentOverrider::MyCAccent_UpdateAccentPolicy(
 	const auto window = Shared::g_overrideAccent && (policy->AccentState == 3 || policy->AccentState == 4) ?
 		uDWM::TryGetWindowFromVisual(This) : nullptr;
 	const auto data = window ? window->GetData() : nullptr;
-	if (!data || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_uxMitigationFlags))
+	if (!data || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
 	{
 		if (const auto it = g_accentClipRegions.find(This); it != g_accentClipRegions.end())
 		{
@@ -224,7 +224,7 @@ HRESULT AccentOverrider::MyCAccent__UpdateSolidFill(
 		return result;
 	}
 
-	if (!UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_uxMitigationFlags))
+	if (!UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
 	{
 		return result;
 	}
@@ -389,7 +389,7 @@ void AccentOverrider::MyCAccent_SetClipRegion(
 		return g_CAccent_SetClipRegion_Org(This, geometry);
 	}
 
-	if (!UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_uxMitigationFlags))
+	if (!UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
 	{
 		// This native call applies the new clip; do not retain an older withheld one.
 		g_accentClipRegions.erase(This);
@@ -431,7 +431,7 @@ void AccentOverrider::Update(GlassEngine::UpdateType type)
 		{
 			const auto window = uDWM::TryGetWindowFromVisual(it->first);
 			const auto data = window ? window->GetData() : nullptr;
-			if (!Shared::g_overrideAccent || !data || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_uxMitigationFlags))
+			if (!Shared::g_overrideAccent || !data || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
 			{
 				RestoreNativeClip(it->first, it->second);
 				it = g_accentClipRegions.erase(it);

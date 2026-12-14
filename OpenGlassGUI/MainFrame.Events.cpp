@@ -135,13 +135,6 @@ namespace OpenGlass
 			}
 		});
 
-		m_clUxMitigation->Bind(wxEVT_CHECKLISTBOX, [this, updateDword](wxCommandEvent&) {
-			auto flags = m_config->GetDword(L"EnableUxMitigation", UxMitigation::DefaultFlags);
-			flags &= ~UxMitigation::RestrictAccentOverride;
-			if (m_clUxMitigation->IsChecked(0)) flags |= UxMitigation::RestrictAccentOverride;
-			updateDword(Settings::Id::EnableUxMitigation, flags);
-		});
-
 		m_fpCustomThemeAtlas->Bind(wxEVT_FILEPICKER_CHANGED, [this, updateString](wxFileDirPickerEvent& e) {
 			if (m_chkCustomThemeAtlas->IsChecked())
 			{
@@ -690,6 +683,76 @@ namespace OpenGlass
 			{
 				updateDword(Settings::Id::GlassOverrideAccent, 1);
 			}
+			UpdateAccentRuleControls();
+		});
+
+
+		m_chAccentRuleMode->Bind(wxEVT_CHOICE, [this](wxCommandEvent&)
+		{
+			SaveAccentOverrideRules();
+		});
+		for (const auto event : { wxEVT_LIST_ITEM_SELECTED, wxEVT_LIST_ITEM_DESELECTED })
+			m_lstAccentRules->Bind(event, [this](wxListEvent&) { UpdateAccentRuleControls(); });
+		auto editAccentRule = [this](bool add)
+		{
+			if (m_presetWorkActive || m_configurationOperationActive ||
+				(m_editScope == Settings::Scope::Machine && !m_isAdmin) ||
+				!m_chkGlassOverrideAccent->GetValue() ||
+				m_chAccentRuleMode->GetSelection() == static_cast<int>(UxMitigation::Mode::NoFiltering)) return;
+			const auto selected = m_lstAccentRules->GetFirstSelected();
+			if (!add && selected == -1) return;
+			wxDialog dialog(this, wxID_ANY, add ? L"Add window rule" : L"Edit window rule");
+			auto* content = new wxBoxSizer(wxVERTICAL);
+			content->Add(new wxStaticText(&dialog, wxID_ANY, L"Window class (* and ? supported):"), 0, wxLEFT | wxRIGHT | wxTOP, 12);
+			auto* className = new wxTextCtrl(&dialog, wxID_ANY, add ? wxString{} : m_lstAccentRules->GetItemText(selected), wxDefaultPosition, dialog.FromDIP(wxSize(360, -1)));
+			className->SetMaxLength(255);
+			content->Add(className, 0, wxEXPAND | wxALL, 12);
+			auto* requireProperty = new wxCheckBox(&dialog, wxID_ANY, L"Require window property");
+			const auto previousProperty = add ? wxString{} : m_lstAccentRules->GetItemText(selected, 1);
+			requireProperty->SetValue(!previousProperty.empty());
+			content->Add(requireProperty, 0, wxLEFT | wxRIGHT, 12);
+			content->Add(new wxStaticText(&dialog, wxID_ANY, L"Property name (exact):"), 0, wxLEFT | wxRIGHT | wxTOP, 12);
+			auto* propertyName = new wxTextCtrl(&dialog, wxID_ANY, previousProperty);
+			propertyName->Enable(requireProperty->GetValue());
+			content->Add(propertyName, 0, wxEXPAND | wxALL, 12);
+			content->Add(dialog.CreateStdDialogButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, 12);
+			dialog.SetSizerAndFit(content);
+			auto updateValid = [&dialog, className, requireProperty, propertyName]
+			{
+				propertyName->Enable(requireProperty->GetValue());
+				dialog.FindWindow(wxID_OK)->Enable(!className->GetValue().empty() &&
+					(!requireProperty->GetValue() || !propertyName->GetValue().empty()));
+			};
+			className->Bind(wxEVT_TEXT, [updateValid](wxCommandEvent&) { updateValid(); });
+			propertyName->Bind(wxEVT_TEXT, [updateValid](wxCommandEvent&) { updateValid(); });
+			requireProperty->Bind(wxEVT_CHECKBOX, [updateValid](wxCommandEvent&) { updateValid(); });
+			updateValid();
+			if (dialog.ShowModal() != wxID_OK) return;
+			const auto row = add ? m_lstAccentRules->InsertItem(m_lstAccentRules->GetItemCount(), className->GetValue()) : selected;
+			m_lstAccentRules->SetItem(row, 0, className->GetValue());
+			m_lstAccentRules->SetItem(row, 1, requireProperty->GetValue() ? propertyName->GetValue() : wxString{});
+			m_lstAccentRules->Select(row);
+			SaveAccentOverrideRules();
+		};
+		m_btnAddAccentRule->Bind(wxEVT_BUTTON, [editAccentRule](wxCommandEvent&) { editAccentRule(true); });
+		m_btnEditAccentRule->Bind(wxEVT_BUTTON, [editAccentRule](wxCommandEvent&) { editAccentRule(false); });
+		m_lstAccentRules->Bind(wxEVT_LIST_ITEM_ACTIVATED, [editAccentRule](wxListEvent&) { editAccentRule(false); });
+		m_btnRemoveAccentRule->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+		{
+			if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+			const auto row = m_lstAccentRules->GetFirstSelected();
+			if (row == -1) return;
+			m_lstAccentRules->DeleteItem(row);
+			SaveAccentOverrideRules();
+		});
+		m_btnDefaultAccentRules->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+		{
+			if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+			if (RunPreview([this]
+			{
+				TrackSettingChange(Settings::Id::AccentOverrideRules);
+				THROW_IF_FAILED(m_config->DeleteValue(UxMitigation::RulesValueName));
+			}, Settings::UpdateType::Backdrop)) LoadAccentOverrideRules();
 		});
 
 		m_btnExportAtlas->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {

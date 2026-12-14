@@ -3,6 +3,7 @@
 #include "ApplicationPaths.hpp"
 #include "PngAssetValidation.hpp"
 #include "PresetPackage.hpp"
+#include "UxMitigation.hpp"
 #include "ColorizationPresets.hpp"
 #include "ThemeAtlasLayout.hpp"
 
@@ -529,6 +530,13 @@ namespace OpenGlass::PresetPackages
 					THROW_HR_IF(E_INVALIDARG, !value.is_number_unsigned() || value.get<std::uint64_t>() > MAXDWORD);
 					package.settings.emplace(spec.id, static_cast<DWORD>(value.get<std::uint64_t>()));
 				}
+				else if (spec.assetRole == Settings::AssetRole::None)
+				{
+					THROW_HR_IF(E_INVALIDARG, !value.is_string());
+					auto text = FromUtf8(value.get<std::string>());
+					if (spec.id == Settings::Id::AccentOverrideRules) (void)UxMitigation::Parse(text);
+					package.settings.emplace(spec.id, std::move(text));
+				}
 				else
 				{
 					THROW_HR_IF(E_INVALIDARG, spec.assetRole == Settings::AssetRole::None || !value.is_object() || !value.contains("asset"));
@@ -641,6 +649,12 @@ namespace OpenGlass::PresetPackages
 				auto& output = manifest["settings"][ToUtf8(spec.name)];
 				if (std::holds_alternative<std::monostate>(value->second)) output = { { "state", "default" } };
 				else if (const auto dword = std::get_if<DWORD>(&value->second)) output = *dword;
+				else if (const auto text = std::get_if<std::wstring>(&value->second))
+				{
+					THROW_HR_IF(E_INVALIDARG, spec.type != Settings::ValueType::String || spec.assetRole != Settings::AssetRole::None);
+					if (spec.id == Settings::Id::AccentOverrideRules) (void)UxMitigation::Parse(*text);
+					output = ToUtf8(*text);
+				}
 				else if (const auto asset = std::get_if<AssetReference>(&value->second))
 				{
 					THROW_HR_IF(E_INVALIDARG, asset->path != ExpectedAssetPath(spec.assetRole) || !assets.contains(asset->path));

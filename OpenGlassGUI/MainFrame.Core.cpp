@@ -330,6 +330,12 @@ namespace OpenGlass
 			auto available = [&](const RegistryConfig& config)
 			{
 				DWORD number{}; std::wstring text;
+				if (item.setting == Settings::Id::AccentOverrideRules)
+				{
+					if (!config.TryGetString(name, text)) return false;
+					try { (void)UxMitigation::Parse(text); return true; }
+					catch (const std::exception&) { return false; }
+				}
 				return spec.type == Settings::ValueType::Dword
 					? config.TryGetDword(name, number) : config.TryGetString(name, text);
 			};

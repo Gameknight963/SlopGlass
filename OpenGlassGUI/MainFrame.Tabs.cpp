@@ -123,25 +123,12 @@ namespace OpenGlass
 		globalGroup->Add(m_clDisabledHooks, 0, wxEXPAND | wxALL, 2);
 		m_clDisabledHooks->SetToolTip(L"Controls which module's hooks are disabled.\nDo not modify unless maintaining compatibility.");
 
-		{
-			wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
-			row->Add(new wxStaticText(panel, wxID_ANY, L"Compatibility mitigations:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
-			AddOptionStatus(panel, row, Settings::Id::EnableUxMitigation);
-			globalGroup->Add(row, 0, wxLEFT | wxTOP, 2);
-		}
-		wxArrayString mitigations;
-		mitigations.Add(L"Limit accent override to supported shell windows");
-		m_clUxMitigation = new wxCheckListBox(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, mitigations);
-		m_clUxMitigation->SetToolTip(L"Allows taskbars, Start menus, supported jump lists, taskbar thumbnails and notification overflow.\nOther windows, including ordinary context menus and drop-downs, keep native accent effects.\nEnabled by default; takes effect immediately when Override accent is enabled.");
-		globalGroup->Add(m_clUxMitigation, 0, wxEXPAND | wxALL, 2);
-
 		sizer->Add(globalGroup, 0, wxEXPAND | wxALL, 2);
 		if (!m_isAdmin && m_editScope == Settings::Scope::Machine)
 		{
 			m_chkDisableGlassOnBattery->Enable(false);
 			m_chkGlassSafetyZone->Enable(false);
 			m_clDisabledHooks->Enable(false);
-			m_clUxMitigation->Enable(false);
 			AddWarningNotice(panel, sizer, L"Requires administrator privileges to edit HKLM settings.");
 		}
 
@@ -728,6 +715,28 @@ namespace OpenGlass
 		accentRow->Add(m_chkGlassOverrideAccent, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
 		AddOptionStatus(panel, accentRow, Settings::Id::GlassOverrideAccent);
 		accentGroup->Add(accentRow, 0, wxEXPAND | wxALL, 2);
+		wxArrayString ruleModes;
+		ruleModes.Add(L"Only matching windows");
+		ruleModes.Add(L"All except matching windows");
+		ruleModes.Add(L"All windows");
+		m_chAccentRuleMode = new wxChoice(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, ruleModes);
+		AddProperty(panel, accentGroup, L"Apply to:", m_chAccentRuleMode, Settings::Id::AccentOverrideRules);
+		m_lstAccentRules = new wxListView(panel, wxID_ANY, wxDefaultPosition, panel->FromDIP(wxSize(420, 145)), wxLC_REPORT | wxLC_SINGLE_SEL);
+		m_lstAccentRules->AppendColumn(L"Window class", wxLIST_FORMAT_LEFT, panel->FromDIP(220));
+		m_lstAccentRules->AppendColumn(L"Required property", wxLIST_FORMAT_LEFT, panel->FromDIP(180));
+		m_lstAccentRules->SetToolTip(L"Classes support * (any sequence) and ? (one character), ignoring case.\nAn optional property must have the exact name and a nonzero value.");
+		accentGroup->Add(m_lstAccentRules, 0, wxEXPAND | wxALL, 2);
+		auto* ruleButtons = new wxBoxSizer(wxHORIZONTAL);
+		m_btnAddAccentRule = new wxButton(panel, wxID_ANY, L"Add...");
+		m_btnEditAccentRule = new wxButton(panel, wxID_ANY, L"Edit...");
+		m_btnRemoveAccentRule = new wxButton(panel, wxID_ANY, L"Remove");
+		m_btnDefaultAccentRules = new wxButton(panel, wxID_ANY, L"Default");
+		m_btnDefaultAccentRules->SetToolTip(L"Remove this layer's rule customization, allowing inherited or legacy settings to apply.");
+		for (auto* button : { m_btnAddAccentRule, m_btnEditAccentRule, m_btnRemoveAccentRule })
+			ruleButtons->Add(button, 0, wxRIGHT, 4);
+		ruleButtons->AddStretchSpacer();
+		ruleButtons->Add(m_btnDefaultAccentRules);
+		accentGroup->Add(ruleButtons, 0, wxEXPAND | wxALL, 2);
 		sizer->Add(accentGroup, 0, wxEXPAND | wxALL, 2);
 
 		panel->SetSizer(sizer);

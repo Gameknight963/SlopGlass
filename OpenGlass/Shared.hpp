@@ -26,6 +26,7 @@ namespace OpenGlass::Shared
 	inline bool g_disableOnBattery{ true };
 	inline bool g_overrideAccent{ false };
 	inline DWORD g_uxMitigationFlags{ UxMitigation::DefaultFlags };
+	inline UxMitigation::Policy g_accentOverridePolicy{ UxMitigation::DefaultPolicy() };
 	inline bool g_disableModernBorders{ false };
 	inline int g_roundRectRadius{};
 	inline float g_blurAmount{};

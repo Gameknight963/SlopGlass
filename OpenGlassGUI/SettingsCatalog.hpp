@@ -7,7 +7,7 @@
 
 namespace OpenGlass::Settings
 {
-	inline constexpr unsigned CatalogVersion = 4;
+	inline constexpr unsigned CatalogVersion = 5;
 
 	enum class Scope : std::uint8_t
 	{
@@ -92,6 +92,7 @@ namespace OpenGlass::Settings
 		HighlightStyle,
 		LeftHighlightCornerId,
 		SideHighlightId,
+		AccentOverrideRules,
 		Count
 	};
 
@@ -167,7 +168,8 @@ namespace OpenGlass::Settings
 		{ Id::EnableUxMitigation, L"EnableUxMitigation", ValueType::Dword, AssetRole::None, UpdateType::Backdrop, 3 },
 		{ Id::HighlightStyle, L"HighlightStyle", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 },
 		{ Id::LeftHighlightCornerId, L"LEFTHIGHLIGHTCORNERid", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 },
-		{ Id::SideHighlightId, L"SIDEHIGHLIGHTid", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 }
+		{ Id::SideHighlightId, L"SIDEHIGHLIGHTid", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 },
+		{ Id::AccentOverrideRules, L"AccentOverrideRules", ValueType::String, AssetRole::None, UpdateType::Backdrop, 5 }
 	}};
 
 	consteval bool IsValidCatalog()
@@ -176,7 +178,7 @@ namespace OpenGlass::Settings
 		{
 			const auto& spec = Catalog[index];
 			if (static_cast<std::size_t>(spec.id) != index || spec.name.empty() || spec.introducedIn == 0 || spec.introducedIn > CatalogVersion) return false;
-			if ((spec.type == ValueType::String) != (spec.assetRole != AssetRole::None)) return false;
+			if (spec.type != ValueType::String && spec.assetRole != AssetRole::None) return false;
 			if (!spec.includeInPresetPacks && (spec.type != ValueType::Dword || spec.assetRole != AssetRole::None)) return false;
 			for (std::size_t other = 0; other < index; ++other)
 			{

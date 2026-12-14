@@ -3,6 +3,7 @@
 #include "../OpenGlassGUI/PresetPackage.hpp"
 #include "../OpenGlassGUI/ManagedFiles.hpp"
 #include "../OpenGlassGUI/ColorizationPresets.hpp"
+#include "UxMitigation.hpp"
 #include "PngFixture.hpp"
 #include <wx/init.h>
 #include <wx/wfstream.h>
@@ -104,6 +105,8 @@ namespace OpenGlassTests
 		{
 			if (Settings::IsPresetPackSetting(spec)) request.settings.emplace(spec.id, std::monostate{});
 		}
+		const auto ruleText = UxMitigation::Serialize({ UxMitigation::Mode::ExceptMatching, { { L"Popup*", L"ExactTag" } } });
+		request.settings[Settings::Id::AccentOverrideRules] = ruleText;
 
 		const auto first = directory / L"first.zip";
 		const auto second = directory / L"second.zip";
@@ -118,6 +121,13 @@ namespace OpenGlassTests
 		Check((GetFileAttributesW(first.c_str()) & FILE_ATTRIBUTE_READONLY) != 0);
 
 		const auto loaded = PresetPackages::LoadArchive(first);
+		Check(std::get<std::wstring>(loaded.settings.at(Settings::Id::AccentOverrideRules)) == ruleText);
+		auto invalidRules = request;
+		invalidRules.settings[Settings::Id::AccentOverrideRules] = std::wstring(L"{}");
+		bool rejectedRules = false;
+		try { (void)PresetPackages::CreateSnapshot(invalidRules); }
+		catch (...) { rejectedRules = true; }
+		Check(rejectedRules);
 		Check(nlohmann::json::parse(loaded.manifestText).at("schema_version") == 3);
 		const auto settings = nlohmann::json::parse(loaded.manifestText).at("settings");
 		Check(settings.contains("ColorizationOpaqueBlend") && !settings.contains("EnableTransparency"));

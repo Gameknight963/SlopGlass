@@ -60,6 +60,8 @@ Published schemas 1 and 2 validate their original archive digest before in-memor
 
 The extraction dialog labels this independent RGB capture **Include accent color**. Its initial checkbox state is the inverse of the original interactive user's `Control Panel\Desktop\AutoColorization` DWORD (missing means disabled). Read failures and invalid types are reported. The user may override the initial selection: checked captures the current original-user RGB for later manual application even if currently automatic (it does not require current manual mode), while unchecked captures automatic mode.
 
+Catalog 5 adds `AccentOverrideRules` as a JSON string containing the window policy, rather than an asset reference. For example, the string content `{"mode":0,"rules":[{"class":"Popup*","property":""}]}` allows matching classes; mode 1 excludes matches and mode 2 allows all windows. An empty property has no requirement; a nonempty property requires an exact named property with a nonzero value. Class patterns support case-insensitive `*` and `?`. Import and snapshot creation validate the policy format. Catalogs 1 through 4 leave this setting unchanged; Default removes only the target layer's policy. Package schema 3 is unchanged.
+
 Catalog 4 adds the Legacy frame highlight DWORDs `HighlightStyle`, `LEFTHIGHLIGHTCORNERid`, and `SIDEHIGHLIGHTid`. Older catalogs leave these destination values unchanged. Package schema 3 is unchanged.
 
 Catalog 3 adds `EnableUxMitigation` as a DWORD compatibility bitmask. Catalogs 1 and 2 do not cover this setting, and applying them leaves the destination value unchanged. The package schema remains 3.

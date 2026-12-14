@@ -20,7 +20,7 @@ namespace OpenGlass::PresetPackages
 		bool operator==(const AssetReference&) const = default;
 	};
 
-	using SettingValue = std::variant<std::monostate, DWORD, AssetReference>;
+	using SettingValue = std::variant<std::monostate, DWORD, AssetReference, std::wstring>;
 
 	struct Metadata
 	{

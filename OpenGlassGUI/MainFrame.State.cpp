@@ -99,7 +99,6 @@ namespace OpenGlass
 		m_clDisabledHooks->Check(2, (hookMask & 0x4) != 0);
 		m_clDisabledHooks->Check(3, (hookMask & 0x8) != 0);
 		m_clDisabledHooks->Check(4, (hookMask & 0x10) != 0);
-		m_clUxMitigation->Check(0, (m_config->GetDword(L"EnableUxMitigation", UxMitigation::DefaultFlags) & UxMitigation::RestrictAccentOverride) != 0);
 
 		// Theme
 		std::wstring atlas = m_config->GetString(L"CustomThemeAtlas", L"");
@@ -246,6 +245,7 @@ namespace OpenGlass
 
 		// Accent
 		m_chkGlassOverrideAccent->SetValue(m_config->GetDword(L"GlassOverrideAccent", 0) != 0);
+		LoadAccentOverrideRules();
 
 		// Update UI State
 		UpdateUIVisibility();
@@ -312,6 +312,38 @@ namespace OpenGlass
 		load(m_slBlurBalance, Settings::Id::ColorizationBlurBalanceOverride, 50);
 	}
 
+	void MainFrame::LoadAccentOverrideRules()
+	{
+		auto policy = UxMitigation::DefaultPolicy(m_config->GetDword(L"EnableUxMitigation", UxMitigation::DefaultFlags));
+		std::wstring text;
+		if (m_config->TryGetString(UxMitigation::RulesValueName, text))
+		{
+			try { policy = UxMitigation::Parse(text); }
+			catch (const std::exception&) { /* Invalid local policies use the local default. */ }
+		}
+		m_chAccentRuleMode->SetSelection(static_cast<int>(policy.mode));
+		m_lstAccentRules->DeleteAllItems();
+		for (const auto& rule : policy.rules)
+		{
+			const auto row = m_lstAccentRules->InsertItem(m_lstAccentRules->GetItemCount(), rule.windowClass);
+			m_lstAccentRules->SetItem(row, 1, rule.property);
+		}
+		UpdateAccentRuleControls();
+	}
+
+	void MainFrame::UpdateAccentRuleControls()
+	{
+		const bool editable = m_editScope == Settings::Scope::User || m_isAdmin;
+		const bool enabled = editable && m_chkGlassOverrideAccent->GetValue();
+		const bool filtering = enabled && m_chAccentRuleMode->GetSelection() != static_cast<int>(UxMitigation::Mode::NoFiltering);
+		const bool selected = m_lstAccentRules->GetFirstSelected() != -1;
+		m_chAccentRuleMode->Enable(enabled);
+		m_btnAddAccentRule->Enable(filtering);
+		m_btnEditAccentRule->Enable(filtering && selected);
+		m_btnRemoveAccentRule->Enable(filtering && selected);
+		m_btnDefaultAccentRules->Enable(editable);
+	}
+
 	void MainFrame::UpdateUIVisibility()
 	{
 		// 0 = Vista blur, 1 = Win7 blur
@@ -331,6 +363,7 @@ namespace OpenGlass
 		}
 
 		UpdateOptionStatusIcons();
+		UpdateAccentRuleControls();
 		UpdatePathWarningIcons();
 		UpdateColorizationPresetSelection();
 	}

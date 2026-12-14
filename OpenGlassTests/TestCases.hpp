@@ -24,6 +24,7 @@ namespace OpenGlassTests
 	void TestBlurSettings();
 	void TestSettingsCatalog();
 	void TestAccentWhitelist();
+	void TestAccentRules();
 	void TestWindowStateOverrides();
 	void TestTransparencyRegistry();
 	void TestConfigurationMergePolicy();

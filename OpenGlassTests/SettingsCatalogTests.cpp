@@ -19,15 +19,14 @@ namespace OpenGlassTests
 			Check(std::find(names.begin(), names.end(), spec.name) == names.end());
 			names.push_back(spec.name);
 			Check(Settings::Find(spec.name) == &spec);
-			if (spec.type == Settings::ValueType::String)
-			{
-				Check(spec.assetRole != Settings::AssetRole::None);
-			}
 		}
 		Check(Settings::PresetPackSettingCount(1) == Settings::PresetPackSettingCount(2) + 5);
 		Check(Settings::PresetPackSettingCount(2) + 1 == Settings::PresetPackSettingCount(3));
 		Check(!Settings::IsPresetPackSetting(Settings::Get(Settings::Id::EnableUxMitigation), 2));
-		Check(Settings::PresetPackSettingCount(3) + 3 == Settings::PresetPackSettingCount());
+		Check(Settings::PresetPackSettingCount(3) + 3 == Settings::PresetPackSettingCount(4));
+		Check(Settings::PresetPackSettingCount(4) + 1 == Settings::PresetPackSettingCount());
+		Check(!Settings::IsPresetPackSetting(Settings::Get(Settings::Id::AccentOverrideRules), 4));
+		Check(Settings::Get(Settings::Id::AccentOverrideRules).assetRole == Settings::AssetRole::None);
 		for (const auto id : { Settings::Id::HighlightStyle, Settings::Id::LeftHighlightCornerId, Settings::Id::SideHighlightId })
 		{
 			Check(!Settings::IsPresetPackSetting(Settings::Get(id), 3));

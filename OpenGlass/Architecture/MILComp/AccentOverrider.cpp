@@ -36,7 +36,7 @@ namespace OpenGlass::AccentOverrider
 		}
 		const auto window = uDWM::TryGetWindowFromVisual(accent);
 		const auto data = window ? window->GetData() : nullptr;
-		return data && UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_uxMitigationFlags) ? window : nullptr;
+		return data && UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy) ? window : nullptr;
 	}
 
 	void DetachEffect(uDWM::CSolidRectangleVisual* effect)

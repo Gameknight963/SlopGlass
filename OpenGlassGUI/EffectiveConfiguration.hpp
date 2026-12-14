@@ -1,5 +1,6 @@
 #pragma once
 #include "RegistryConfig.hpp"
+#include "UxMitigation.hpp"
 #include <map>
 #include <variant>
 #include <cstring>
@@ -36,6 +37,11 @@ namespace OpenGlass::EffectiveConfiguration
 			// WIL reads either string type without expansion. RegGetValue supplies
 			// a missing terminator; runtime consumers stop at the first NUL.
 			if (const auto end = value.find(L'\0'); end != std::wstring::npos) value.resize(end);
+			if (spec.id == Settings::Id::AccentOverrideRules)
+			{
+				try { (void)UxMitigation::Parse(value); }
+				catch (const std::exception&) { return {}; }
+			}
 			return value;
 		}
 		return {};

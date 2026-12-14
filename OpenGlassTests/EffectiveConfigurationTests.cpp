@@ -14,6 +14,16 @@ namespace OpenGlassTests
 		using enum Settings::Id;
 		{
 			Layer user, machine;
+			const auto rules = UxMitigation::Serialize({ UxMitigation::Mode::ExceptMatching, { { L"Popup*", {} } } });
+			machine.values[AccentOverrideRules] = Encode(Value{ rules });
+			user.values[AccentOverrideRules] = Encode(Value{ std::wstring(L"invalid") });
+			Check(Resolve(user, machine, AccentOverrideRules) == Value{ rules });
+			Check(!Capture(user, machine, 4).contains(AccentOverrideRules));
+			const auto plan = Plan(user, machine, { { AccentOverrideRules, rules } }, Settings::Scope::User);
+			Check(plan.size() == 1 && plan.front().after == Encode(Value{ rules }));
+		}
+		{
+			Layer user, machine;
 			machine.values[EnableUxMitigation] = Encode(Value{ DWORD{0x80000001} });
 			Check(Capture(user, machine).at(EnableUxMitigation) == Value{ DWORD{0x80000001} });
 			Check(!Capture(user, machine, 2).contains(EnableUxMitigation));

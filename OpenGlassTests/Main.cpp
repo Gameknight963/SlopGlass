@@ -42,6 +42,7 @@ namespace
 		{ "BlurSettings", "BlurSettings.BlurSettings", &TestBlurSettings },
 		{ "SettingsCatalog", "SettingsCatalog.SettingsCatalog", &TestSettingsCatalog },
 		{ "UxMitigation", "UxMitigation.AccentWhitelist", &TestAccentWhitelist },
+		{ "UxMitigation", "UxMitigation.AccentRules", &TestAccentRules },
 		{ "WindowState", "WindowState.AppearanceOverrides", &TestWindowStateOverrides },
 		{ "RegistryConfig", "RegistryConfig.TransparencyRegistry", &TestTransparencyRegistry },
 		{ "ConfigurationMigration", "ConfigurationMigration.ConfigurationMergePolicy", &TestConfigurationMergePolicy },
