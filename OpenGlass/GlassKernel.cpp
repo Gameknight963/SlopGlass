@@ -66,6 +66,12 @@ void GlassKernel::RedrawAllTopLevelWindow(bool deepRedraw, bool notifySizeChange
 	}
 }
 
+float GlassKernel::GetAccentBlurAmount(bool acrylic)
+{
+	return AccentSettings::ResolveBlurAmount(acrylic, Shared::g_blurAmount,
+		Shared::g_accentBlurDeviation, Shared::g_accentAcrylicBlurDeviation);
+}
+
 float GlassKernel::GetBlurExpansion()
 {
 	if (Shared::IsTransparencyDisabled())
@@ -77,7 +83,14 @@ float GlassKernel::GetBlurExpansion()
 		return CD3DGlassRealizer::GetBlurExpansion();
 	}
 
-	return CGlassRealizer::GetBlurExpansion(Shared::g_blurAmount);
+	// Dirty tracking and background coverage must include the widest active blur.
+	auto amount = Shared::g_blurAmount;
+	if (Shared::g_overrideAccent)
+	{
+		if (Shared::g_accentOverrideEffects & AccentSettings::Blur) amount = std::max(amount, GetAccentBlurAmount(false));
+		if (Shared::g_accentOverrideEffects & AccentSettings::Acrylic) amount = std::max(amount, GetAccentBlurAmount(true));
+	}
+	return CGlassRealizer::GetBlurExpansion(amount);
 }
 
 float GlassKernel::GetColorizationOpacity(bool active, bool maximized)
@@ -273,6 +286,31 @@ GlassKernel::CRealizedGlassColorizationParameters GlassKernel::RealizeWindowColo
 		parameters.colorBalance = parameters.color.a;
 	}
 
+	return parameters;
+}
+
+GlassKernel::CRealizedGlassColorizationParameters GlassKernel::RealizeAccentColorization(const D2D1_COLOR_F& tint, bool active, bool maximized)
+{
+	auto source = GetSourceColor(active);
+	source.r = tint.r;
+	source.g = tint.g;
+	source.b = tint.b;
+	auto parameters = RealizeWindowColorization(GetBaseColor(Shared::IsTransparencyDisabled(), maximized),
+		source, GetColorizationOpacity(active, maximized), Shared::IsTransparencyDisabled(), false);
+	parameters.afterglow.r = tint.r;
+	parameters.afterglow.g = tint.g;
+	parameters.afterglow.b = tint.b;
+	if (Shared::g_accentUseTintStrength && !Shared::IsTransparencyDisabled())
+	{
+		// OpenGlass.dcomp uses application alpha as tint opacity for Blur and
+		// main color balance for Aero, retaining the independent blur/afterglow balances.
+		parameters.color = tint;
+		if (Shared::g_type == Shared::GlassType::Aero)
+		{
+			parameters.color.a = 1.f;
+			parameters.colorBalance = tint.a;
+		}
+	}
 	return parameters;
 }
 

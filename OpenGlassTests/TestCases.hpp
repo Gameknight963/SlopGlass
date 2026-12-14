@@ -22,6 +22,7 @@ namespace OpenGlassTests
 	void TestOverridableRegistryValueResolution();
 	void TestColorizationPresets();
 	void TestBlurSettings();
+	void TestAccentSettings();
 	void TestSettingsCatalog();
 	void TestAccentWhitelist();
 	void TestAccentRules();

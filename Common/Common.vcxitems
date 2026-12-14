@@ -23,6 +23,7 @@
 	<ClInclude Include="$(MSBuildThisFileDirectory)RenderingEffect.hpp"><Link>Header Files\RenderingEffect.hpp</Link></ClInclude>
 	<ClInclude Include="$(MSBuildThisFileDirectory)D2DPrivates.hpp"><Link>Header Files\D2DPrivates.hpp</Link></ClInclude>
 	<ClInclude Include="$(MSBuildThisFileDirectory)RectF.hpp"><Link>Header Files\RectF.hpp</Link></ClInclude>
+	<ClInclude Include="$(MSBuildThisFileDirectory)AccentSettings.hpp"><Link>Header Files\AccentSettings.hpp</Link></ClInclude>
 	<ClInclude Include="$(MSBuildThisFileDirectory)BlurSettings.hpp"><Link>Header Files\BlurSettings.hpp</Link></ClInclude>
 	<ClInclude Include="$(MSBuildThisFileDirectory)HookHelper.hpp"><Link>Header Files\HookHelper.hpp</Link></ClInclude>
 	<ClInclude Include="$(MSBuildThisFileDirectory)ProjectionInvoke.hpp"><Link>Header Files\ProjectionInvoke.hpp</Link></ClInclude>

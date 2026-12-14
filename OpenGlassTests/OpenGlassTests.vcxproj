@@ -74,6 +74,7 @@
     <ClCompile Include="ThemeAtlasLayoutTests.cpp" />
     <ClCompile Include="ColorizationPresetsTests.cpp" />
     <ClCompile Include="BlurSettingsTests.cpp" />
+    <ClCompile Include="AccentSettingsTests.cpp" />
     <ClCompile Include="SettingsCatalogTests.cpp" />
     <ClCompile Include="UxMitigationTests.cpp" />
     <ClCompile Include="WindowStateTests.cpp" />

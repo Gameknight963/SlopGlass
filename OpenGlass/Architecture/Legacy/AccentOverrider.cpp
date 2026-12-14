@@ -156,7 +156,7 @@ HRESULT AccentOverrider::MyCAccent_UpdateAccentPolicy(
 	uDWM::CBaseGeometryProxy* geometry
 )
 {
-	const auto window = Shared::g_overrideAccent && (policy->AccentState == 3 || policy->AccentState == 4) ?
+	const auto window = Shared::g_overrideAccent && AccentSettings::Overrides(Shared::g_accentOverrideEffects, policy->AccentState) ?
 		uDWM::TryGetWindowFromVisual(This) : nullptr;
 	const auto data = window ? window->GetData() : nullptr;
 	if (!data || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
@@ -219,7 +219,7 @@ HRESULT AccentOverrider::MyCAccent__UpdateSolidFill(
 		return result;
 	}
 
-	if (data->GetAccentPolicy()->AccentState == 1)
+	if (!AccentSettings::Overrides(Shared::g_accentOverrideEffects, data->GetAccentPolicy()->AccentState))
 	{
 		return result;
 	}
@@ -274,17 +274,11 @@ HRESULT AccentOverrider::MyCAccent__UpdateSolidFill(
 					effectBrush.put()
 				)
 			);
-			auto glassColor = Color::sRGBToscRGB(
-				GlassKernel::RealizeWindowColorization(
-					GlassKernel::GetBaseColor(Shared::IsTransparencyDisabled(), maximized),
-					GlassKernel::GetSourceColor(active),
-					GlassKernel::GetColorizationOpacity(active, maximized),
-					Shared::IsTransparencyDisabled(),
-					false
-				).GetEffectivescRGBBlendColor(0.f),
-				0.f
-			);
-			glassColor.a = GlassInfra::AlphaChannelReinterpreter(active, maximized).ToFloat();
+			const auto& applicationPolicy = *data->GetAccentPolicy();
+			auto glassColor = Color::sRGBToscRGB(Color::FromAbgr(applicationPolicy.dwGradientColor, false), 0.f);
+			auto marker = GlassInfra::AlphaChannelReinterpreter(active, maximized);
+			marker.SetAccent(applicationPolicy.AccentState == 4, static_cast<BYTE>(applicationPolicy.dwGradientColor >> 24));
+			glassColor.a = marker.ToFloat();
 			RETURN_IF_FAILED(effectBrush->Update(1.0, glassColor));
 
 			RETURN_IF_FAILED(
@@ -384,7 +378,7 @@ void AccentOverrider::MyCAccent_SetClipRegion(
 		return g_CAccent_SetClipRegion_Org(This, geometry);
 	}
 
-	if (data->GetAccentPolicy()->AccentState == 1)
+	if (!AccentSettings::Overrides(Shared::g_accentOverrideEffects, data->GetAccentPolicy()->AccentState))
 	{
 		return g_CAccent_SetClipRegion_Org(This, geometry);
 	}
@@ -427,11 +421,16 @@ void AccentOverrider::Update(GlassEngine::UpdateType type)
 	if (type & GlassEngine::UpdateType::Backdrop)
 	{
 		Shared::g_overrideAccent = static_cast<bool>(GlassEngine::GetDwordFromRegistry(L"GlassOverrideAccent"));
+		Shared::g_accentOverrideEffects = GlassEngine::GetDwordFromRegistry(L"AccentOverrideEffects", AccentSettings::DefaultEffects);
+		Shared::g_accentBlurDeviation = GlassEngine::GetDwordFromRegistry(L"AccentBlurDeviation", AccentSettings::UseGlassBlur);
+		Shared::g_accentAcrylicBlurDeviation = GlassEngine::GetDwordFromRegistry(L"AccentAcrylicBlurDeviation", AccentSettings::UseGlassBlur);
+		Shared::g_accentTintSource = GlassEngine::GetDwordFromRegistry(L"AccentTintSource", AccentSettings::ApplicationTint);
+		Shared::g_accentUseTintStrength = GlassEngine::GetDwordFromRegistry(L"AccentUseTintStrength", 1) != 0;
 		for (auto it = g_accentClipRegions.begin(); it != g_accentClipRegions.end();)
 		{
 			const auto window = uDWM::TryGetWindowFromVisual(it->first);
 			const auto data = window ? window->GetData() : nullptr;
-			if (!Shared::g_overrideAccent || !data || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
+			if (!Shared::g_overrideAccent || !data || !AccentSettings::Overrides(Shared::g_accentOverrideEffects, data->GetAccentPolicy()->AccentState) || !UxMitigation::AllowsAccentOverride(data->GetHwnd(), Shared::g_accentOverridePolicy))
 			{
 				RestoreNativeClip(it->first, it->second);
 				it = g_accentClipRegions.erase(it);

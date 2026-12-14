@@ -40,6 +40,7 @@ namespace
 		{ "RegistryValueResolver", "RegistryValueResolver.OverridableRegistryValueResolution", &TestOverridableRegistryValueResolution },
 		{ "ColorizationPresets", "ColorizationPresets.ColorizationPresets", &TestColorizationPresets },
 		{ "BlurSettings", "BlurSettings.BlurSettings", &TestBlurSettings },
+		{ "AccentSettings", "AccentSettings.EffectSelection", &TestAccentSettings },
 		{ "SettingsCatalog", "SettingsCatalog.SettingsCatalog", &TestSettingsCatalog },
 		{ "UxMitigation", "UxMitigation.AccentWhitelist", &TestAccentWhitelist },
 		{ "UxMitigation", "UxMitigation.AccentRules", &TestAccentRules },

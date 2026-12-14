@@ -437,13 +437,21 @@ HRESULT GlassRenderer::MyCDrawingContext_DrawGeometry(
 			g_renderFlag.set(RenderFlag_Material, true);
 			g_materialContext.opacity = Shared::g_materialIntensity;
 
-			const auto realizedGlassColorizationParameters = GlassKernel::RealizeWindowColorization(
-				GlassKernel::GetBaseColor(Shared::IsTransparencyDisabled(), maximized),
-				GlassKernel::GetSourceColor(active),
-				GlassKernel::GetColorizationOpacity(active, maximized),
-				Shared::IsTransparencyDisabled(),
-				false
-			);
+			const auto blurAmount = reinterpreter.GetIsAccent() ? GlassKernel::GetAccentBlurAmount(reinterpreter.GetIsAcrylic()) : Shared::g_blurAmount;
+			const auto realizedGlassColorizationParameters = [&]
+			{
+				if (reinterpreter.GetIsAccent() && Shared::g_accentTintSource == AccentSettings::ApplicationTint)
+				{
+					auto applicationTint = Color::scRGBTosRGB(color, 0.f);
+					applicationTint.a = static_cast<float>(reinterpreter.GetTintAlpha()) / 255.f;
+					return GlassKernel::RealizeAccentColorization(applicationTint, active, maximized);
+				}
+				return GlassKernel::RealizeWindowColorization(
+					GlassKernel::GetBaseColor(Shared::IsTransparencyDisabled(), maximized),
+					GlassKernel::GetSourceColor(active),
+					GlassKernel::GetColorizationOpacity(active, maximized),
+					Shared::IsTransparencyDisabled(), false);
+			}();
 			color = realizedGlassColorizationParameters.GetEffectivescRGBBlendColor(sdrBoost);
 			if (!colorSpaceIsScRGB)
 			{
@@ -459,12 +467,12 @@ HRESULT GlassRenderer::MyCDrawingContext_DrawGeometry(
 						realizedGlassColorizationParameters.afterglowBalance
 					)
 				) &&
-				expansion &&
+				expansion && (Shared::g_useD3DRendering || blurAmount > 0.f) &&
 				glassCoverageSet
 			)
 			{
 				g_type = Shared::g_type;
-				g_params.blurAmount = Shared::g_blurAmount;
+				g_params.blurAmount = blurAmount;
 				g_params.optimization = Shared::g_blurOptimization;
 				if (colorSpaceIsScRGB)
 				{

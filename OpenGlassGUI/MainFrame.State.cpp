@@ -245,6 +245,19 @@ namespace OpenGlass
 
 		// Accent
 		m_chkGlassOverrideAccent->SetValue(m_config->GetDword(L"GlassOverrideAccent", 0) != 0);
+		const auto accentEffects = m_config->GetDword(L"AccentOverrideEffects", AccentSettings::DefaultEffects);
+		m_chkAccentBlur->SetValue((accentEffects & AccentSettings::Blur) != 0);
+		m_chkAccentAcrylic->SetValue((accentEffects & AccentSettings::Acrylic) != 0);
+		auto loadAccentBlur = [&](PCWSTR name, wxChoice* mode, wxSpinCtrl* amount)
+		{
+			const auto value = m_config->GetDword(name, AccentSettings::UseGlassBlur);
+			mode->SetSelection(value == AccentSettings::UseGlassBlur ? 0 : 1);
+			amount->SetValue(BlurSettings::DecodeGuiBlurAmount(value == AccentSettings::UseGlassBlur ? encodedDeviation : value));
+		};
+		loadAccentBlur(L"AccentBlurDeviation", m_chAccentBlurMode, m_scAccentBlurAmount);
+		loadAccentBlur(L"AccentAcrylicBlurDeviation", m_chAccentAcrylicBlurMode, m_scAccentAcrylicBlurAmount);
+		m_chAccentTintSource->SetSelection(m_config->GetDword(L"AccentTintSource", AccentSettings::ApplicationTint) == AccentSettings::ApplicationTint ? 1 : 0);
+		m_chkAccentTintStrength->SetValue(m_config->GetDword(L"AccentUseTintStrength", 1) != 0);
 		LoadAccentOverrideRules();
 
 		// Update UI State
@@ -337,6 +350,15 @@ namespace OpenGlass
 		const bool enabled = editable && m_chkGlassOverrideAccent->GetValue();
 		const bool filtering = enabled && m_chAccentRuleMode->GetSelection() != static_cast<int>(UxMitigation::Mode::NoFiltering);
 		const bool selected = m_lstAccentRules->GetFirstSelected() != -1;
+		m_chkAccentBlur->Enable(enabled);
+		m_chkAccentAcrylic->Enable(enabled);
+		const bool direct2D = !m_chkUseD3D->GetValue();
+		m_chAccentBlurMode->Enable(enabled && direct2D && m_chkAccentBlur->GetValue());
+		m_chAccentAcrylicBlurMode->Enable(enabled && direct2D && m_chkAccentAcrylic->GetValue());
+		m_scAccentBlurAmount->Enable(m_chAccentBlurMode->IsEnabled() && m_chAccentBlurMode->GetSelection() == 1);
+		m_scAccentAcrylicBlurAmount->Enable(m_chAccentAcrylicBlurMode->IsEnabled() && m_chAccentAcrylicBlurMode->GetSelection() == 1);
+		m_chAccentTintSource->Enable(enabled);
+		m_chkAccentTintStrength->Enable(enabled && m_chAccentTintSource->GetSelection() == 1);
 		m_chAccentRuleMode->Enable(enabled);
 		m_btnAddAccentRule->Enable(filtering);
 		m_btnEditAccentRule->Enable(filtering && selected);

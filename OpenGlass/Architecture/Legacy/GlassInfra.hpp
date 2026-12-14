@@ -35,6 +35,15 @@ namespace OpenGlass::GlassInfra
 		{
 			return m_flag.test(2);
 		}
+		bool GetIsAccent() const { return m_flag.test(3); }
+		bool GetIsAcrylic() const { return m_flag.test(4); }
+		BYTE GetTintAlpha() const { return static_cast<BYTE>((m_flag.to_ulong() >> 5) & 0xFF); }
+		void SetAccent(bool acrylic, BYTE tintAlpha)
+		{
+			m_flag.set(3);
+			m_flag.set(4, acrylic);
+			m_flag = (m_flag.to_ulong() & ~(0xFFu << 5)) | (static_cast<unsigned>(tintAlpha) << 5);
+		}
 		void SetIsActive(bool value)
 		{
 			m_flag.set(1, value);

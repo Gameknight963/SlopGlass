@@ -349,6 +349,7 @@ namespace OpenGlass
 				updateDword(Settings::Id::UseDirect3DRendering, 1);
 			}
 			updateD3DControls();
+			UpdateAccentRuleControls();
 		});
 		m_chkGlassSafetyZone->Bind(wxEVT_CHECKBOX, [this, updateDword, deleteValue]([[maybe_unused]] wxCommandEvent& e) {
 			bool checked = e.IsChecked();
@@ -686,6 +687,44 @@ namespace OpenGlass
 			UpdateAccentRuleControls();
 		});
 
+
+
+		auto updateAccentEffects = [this, updateDword](wxCommandEvent&)
+		{
+			if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+			auto effects = m_config->GetDword(L"AccentOverrideEffects", AccentSettings::DefaultEffects);
+			effects &= ~(AccentSettings::Blur | AccentSettings::Acrylic);
+			if (m_chkAccentBlur->GetValue()) effects |= AccentSettings::Blur;
+			if (m_chkAccentAcrylic->GetValue()) effects |= AccentSettings::Acrylic;
+			updateDword(Settings::Id::AccentOverrideEffects, effects);
+			UpdateAccentRuleControls();
+		};
+		m_chkAccentBlur->Bind(wxEVT_CHECKBOX, updateAccentEffects);
+		m_chkAccentAcrylic->Bind(wxEVT_CHECKBOX, updateAccentEffects);
+		auto bindAccentBlur = [this, updateDword](wxChoice* mode, wxSpinCtrl* amount, Settings::Id id)
+		{
+			auto apply = [this, updateDword, mode, amount, id]
+			{
+				if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+				updateDword(id, mode->GetSelection() == 0 ? AccentSettings::UseGlassBlur : BlurSettings::EncodeGuiBlurAmount(amount->GetValue()));
+				UpdateAccentRuleControls();
+			};
+			mode->Bind(wxEVT_CHOICE, [apply](wxCommandEvent&) { apply(); });
+			amount->Bind(wxEVT_SPINCTRL, [apply](wxSpinEvent&) { apply(); });
+		};
+		bindAccentBlur(m_chAccentBlurMode, m_scAccentBlurAmount, Settings::Id::AccentBlurDeviation);
+		bindAccentBlur(m_chAccentAcrylicBlurMode, m_scAccentAcrylicBlurAmount, Settings::Id::AccentAcrylicBlurDeviation);
+		m_chAccentTintSource->Bind(wxEVT_CHOICE, [this, updateDword](wxCommandEvent&)
+		{
+			if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+			updateDword(Settings::Id::AccentTintSource, m_chAccentTintSource->GetSelection());
+			UpdateAccentRuleControls();
+		});
+		m_chkAccentTintStrength->Bind(wxEVT_CHECKBOX, [this, updateDword](wxCommandEvent& event)
+		{
+			if (m_editScope == Settings::Scope::Machine && !m_isAdmin) return;
+			updateDword(Settings::Id::AccentUseTintStrength, event.IsChecked() ? 1 : 0);
+		});
 
 		m_chAccentRuleMode->Bind(wxEVT_CHOICE, [this](wxCommandEvent&)
 		{

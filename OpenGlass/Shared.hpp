@@ -3,6 +3,7 @@
 #include "cpprt.hpp"
 #include "DwmSettings.hpp"
 #include "UxMitigation.hpp"
+#include "AccentSettings.hpp"
 
 namespace OpenGlass::Shared
 {
@@ -25,6 +26,11 @@ namespace OpenGlass::Shared
 
 	inline bool g_disableOnBattery{ true };
 	inline bool g_overrideAccent{ false };
+	inline DWORD g_accentOverrideEffects{ AccentSettings::DefaultEffects };
+	inline DWORD g_accentBlurDeviation{ AccentSettings::UseGlassBlur };
+	inline DWORD g_accentAcrylicBlurDeviation{ AccentSettings::UseGlassBlur };
+	inline DWORD g_accentTintSource{ AccentSettings::ApplicationTint };
+	inline bool g_accentUseTintStrength{ true };
 	inline DWORD g_uxMitigationFlags{ UxMitigation::DefaultFlags };
 	inline UxMitigation::Policy g_accentOverridePolicy{ UxMitigation::DefaultPolicy() };
 	inline bool g_disableModernBorders{ false };

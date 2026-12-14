@@ -17,6 +17,9 @@
     <ClCompile Include="WindowStateTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="AccentSettingsTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="BlurSettingsTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

@@ -14,6 +14,7 @@ namespace OpenGlass::GlassKernel
 	std::bitset<2> GetWindowStatus(uDWM::CTopLevelWindow* window);
 	void RedrawAllTopLevelWindow(bool deepRedraw, bool notifySizeChange = false);
 	float GetBlurExpansion();
+	float GetAccentBlurAmount(bool acrylic);
 
 	struct CRealizedGlassColorizationParameters
 	{
@@ -36,6 +37,7 @@ namespace OpenGlass::GlassKernel
 		bool livePreview
 	);
 	float GetAdjustedReflectionIntensity(bool active, bool maximized);
+	CRealizedGlassColorizationParameters RealizeAccentColorization(const D2D1_COLOR_F& tint, bool active, bool maximized);
 	D2D1_RECT_F CalculateReflectionViewport(
 		const POINT& offset,
 		float parallaxIntensity,

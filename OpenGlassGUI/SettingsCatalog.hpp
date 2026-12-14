@@ -7,7 +7,7 @@
 
 namespace OpenGlass::Settings
 {
-	inline constexpr unsigned CatalogVersion = 5;
+	inline constexpr unsigned CatalogVersion = 6;
 
 	enum class Scope : std::uint8_t
 	{
@@ -93,6 +93,11 @@ namespace OpenGlass::Settings
 		LeftHighlightCornerId,
 		SideHighlightId,
 		AccentOverrideRules,
+		AccentOverrideEffects,
+		AccentBlurDeviation,
+		AccentAcrylicBlurDeviation,
+		AccentTintSource,
+		AccentUseTintStrength,
 		Count
 	};
 
@@ -169,7 +174,12 @@ namespace OpenGlass::Settings
 		{ Id::HighlightStyle, L"HighlightStyle", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 },
 		{ Id::LeftHighlightCornerId, L"LEFTHIGHLIGHTCORNERid", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 },
 		{ Id::SideHighlightId, L"SIDEHIGHLIGHTid", ValueType::Dword, AssetRole::None, UpdateType::Theme, 4 },
-		{ Id::AccentOverrideRules, L"AccentOverrideRules", ValueType::String, AssetRole::None, UpdateType::Backdrop, 5 }
+		{ Id::AccentOverrideRules, L"AccentOverrideRules", ValueType::String, AssetRole::None, UpdateType::Backdrop, 5 },
+		{ Id::AccentOverrideEffects, L"AccentOverrideEffects", ValueType::Dword, AssetRole::None, UpdateType::Backdrop, 6 },
+		{ Id::AccentBlurDeviation, L"AccentBlurDeviation", ValueType::Dword, AssetRole::None, UpdateType::Backdrop, 6 },
+		{ Id::AccentAcrylicBlurDeviation, L"AccentAcrylicBlurDeviation", ValueType::Dword, AssetRole::None, UpdateType::Backdrop, 6 },
+		{ Id::AccentTintSource, L"AccentTintSource", ValueType::Dword, AssetRole::None, UpdateType::Backdrop, 6 },
+		{ Id::AccentUseTintStrength, L"AccentUseTintStrength", ValueType::Dword, AssetRole::None, UpdateType::Backdrop, 6 }
 	}};
 
 	consteval bool IsValidCatalog()

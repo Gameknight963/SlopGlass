@@ -24,7 +24,14 @@ namespace OpenGlassTests
 		Check(Settings::PresetPackSettingCount(2) + 1 == Settings::PresetPackSettingCount(3));
 		Check(!Settings::IsPresetPackSetting(Settings::Get(Settings::Id::EnableUxMitigation), 2));
 		Check(Settings::PresetPackSettingCount(3) + 3 == Settings::PresetPackSettingCount(4));
-		Check(Settings::PresetPackSettingCount(4) + 1 == Settings::PresetPackSettingCount());
+		Check(Settings::PresetPackSettingCount(4) + 1 == Settings::PresetPackSettingCount(5));
+		Check(Settings::PresetPackSettingCount(5) + 5 == Settings::PresetPackSettingCount());
+		for (const auto id : { Settings::Id::AccentOverrideEffects, Settings::Id::AccentBlurDeviation,
+			Settings::Id::AccentAcrylicBlurDeviation, Settings::Id::AccentTintSource, Settings::Id::AccentUseTintStrength })
+		{
+			Check(!Settings::IsPresetPackSetting(Settings::Get(id), 5));
+			Check(Settings::Get(id).impact == Settings::UpdateType::Backdrop);
+		}
 		Check(!Settings::IsPresetPackSetting(Settings::Get(Settings::Id::AccentOverrideRules), 4));
 		Check(Settings::Get(Settings::Id::AccentOverrideRules).assetRole == Settings::AssetRole::None);
 		for (const auto id : { Settings::Id::HighlightStyle, Settings::Id::LeftHighlightCornerId, Settings::Id::SideHighlightId })

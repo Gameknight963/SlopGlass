@@ -395,7 +395,7 @@ begin
     'CustomThemeMaterial', 'MaterialOpacity', 'UseDirect3DRendering',
     'CaptionButtons', 'CenterCaption', 'TextGlowMode', 'CustomThemeAtlas', 'DisableModernBorders',
     'HighlightStyle', 'LEFTHIGHLIGHTCORNERid', 'SIDEHIGHLIGHTid',
-    'DisableGlassOnBattery', 'DisabledHooks', 'EnableUxMitigation', 'AccentOverrideRules', 'GlassSafetyZoneMode',
+    'DisableGlassOnBattery', 'DisabledHooks', 'EnableUxMitigation', 'AccentOverrideRules', 'AccentOverrideEffects', 'AccentBlurDeviation', 'AccentAcrylicBlurDeviation', 'AccentTintSource', 'AccentUseTintStrength', 'GlassSafetyZoneMode',
     'MINMAXBUTTONGLOWid', 'CLOSEBUTTONGLOWid', 'TOOLCLOSEBUTTONGLOWid'
   ];
 

@@ -9,6 +9,7 @@
 #include "PresetPackage.hpp"
 #include "ConfigurationResources.hpp"
 #include "UxMitigation.hpp"
+#include "AccentSettings.hpp"
 
 namespace OpenGlass
 {
@@ -281,6 +282,14 @@ namespace OpenGlass
 
 		// Accent Tab
 		wxCheckBox* m_chkGlassOverrideAccent{ nullptr };
+		wxCheckBox* m_chkAccentBlur{ nullptr };
+		wxCheckBox* m_chkAccentAcrylic{ nullptr };
+		wxChoice* m_chAccentBlurMode{ nullptr };
+		wxChoice* m_chAccentAcrylicBlurMode{ nullptr };
+		wxSpinCtrl* m_scAccentBlurAmount{ nullptr };
+		wxSpinCtrl* m_scAccentAcrylicBlurAmount{ nullptr };
+		wxChoice* m_chAccentTintSource{ nullptr };
+		wxCheckBox* m_chkAccentTintStrength{ nullptr };
 		wxChoice* m_chAccentRuleMode{ nullptr };
 		wxListView* m_lstAccentRules{ nullptr };
 		wxButton* m_btnAddAccentRule{ nullptr };
