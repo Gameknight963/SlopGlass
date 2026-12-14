@@ -32,7 +32,7 @@ Again, MILComp is outside this fork's maintenance scope. Insider builds are not 
 
 ## Downloads
 
-[Download nightly](https://nightly.link/Gameknight963/SlopGlass/workflows/build/main/v3.1.0.4266-unsigned.zip)
+[Download nightly](https://nightly.link/Gameknight963/SlopGlass/workflows/build/main/SlopGlass-x64-unsigned.zip)
 <br> 
 Binary releases are not planned, so you must "live on the edge" in order to use SlopGlass. You're already doing this if you trust a vibecoded project to inject into DWM, so go ahead and download it.
 

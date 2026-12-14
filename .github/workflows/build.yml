@@ -65,7 +65,7 @@ jobs:
           if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
               throw "OpenGlassProductVersion has an invalid format: $version"
           }
-          $artifactName = "v$version-unsigned"
+          $artifactName = "SlopGlass-x64-unsigned"
           $themeExtensionArtifactName = "v$version-theme-extension-unsigned"
           "version=$version" >> $env:GITHUB_OUTPUT
           "artifact_name=$artifactName" >> $env:GITHUB_OUTPUT
