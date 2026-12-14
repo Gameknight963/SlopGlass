@@ -90,7 +90,7 @@ Do not enumerate window properties in the DWM update path to distinguish stored 
 
 Accent owns a separate brush from non-client/client blur. Updating one must not suppress the other's appearance-state refresh.
 
-Legacy Accent override constructs its replacement draw region with `RoundRectRadius` when positive. Zero and the native-radius sentinel retain the rectangular fill region; the application's effective clip remains a separate intersection. This region is created by OpenGlass and does not pass through the uDWM import hooks that round native frame geometry. The rounded-region bounds retain the original fill extent.
+Legacy Accent override constructs its replacement draw region with `RoundRectRadius` when positive, keeping tool windows square as in the non-client frame path. Check both the internal tool-frame flag and `WS_EX_TOOLWINDOW`: in the audited uDWM 19041.1, the internal flag is caption-dependent and misses captionless tool windows such as Explorer popup menus. Zero and the native-radius sentinel retain the rectangular fill region; the application's effective clip remains a separate intersection. This region is created by OpenGlass and does not pass through the uDWM import hooks that round native frame geometry. The rounded-region bounds retain the original fill extent.
 
 ## Legacy frame highlights
 

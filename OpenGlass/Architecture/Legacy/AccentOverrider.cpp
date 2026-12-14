@@ -253,7 +253,11 @@ HRESULT AccentOverrider::MyCAccent__UpdateSolidFill(
 			const auto drawRect = RectF::ToRectL(solidRectangleInstruction->GetRectangle());
 			// This region is created by OpenGlass, outside uDWM's radius hooks.
 			// Keep the application clip as a separate intersection below.
-			const auto radius = Shared::g_roundRectRadius;
+			// DWM's tool-frame flag requires a caption; popup menus can have
+			// WS_EX_TOOLWINDOW without that flag. Keep those surfaces square too.
+			const auto toolWindow = window->IsToolWindow() ||
+				(GetWindowLongPtrW(data->GetHwnd(), GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0;
+			const auto radius = toolWindow ? 0 : Shared::g_roundRectRadius;
 			wil::unique_hrgn drawRegion{ radius > 0 ?
 				CreateRoundRectRgn(drawRect.left, drawRect.top, drawRect.right + 1, drawRect.bottom + 1, radius * 2, radius * 2) :
 				CreateRectRgnIndirect(&drawRect) };
